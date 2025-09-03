@@ -1,10 +1,6 @@
 #include "driver/gpio.h"
-#include "esp_chip_info.h"
-#include "esp_flash.h"
-#include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "sdkconfig.h"
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -12,6 +8,9 @@
 #define GPIO_INPUT_IO_1 5
 #define GPIO_INPUT_PIN_SEL                                                     \
   ((1ULL << GPIO_INPUT_IO_0) | (1ULL << GPIO_INPUT_IO_1))
+
+#define GPIO_LED_IO 2
+#define GPIO_OUTPUT_PIN_SEL (1ULL << GPIO_LED_IO)
 
 void app_main(void) {
   printf("Hello world!\n");
@@ -23,9 +22,22 @@ void app_main(void) {
                            .pull_down_en = GPIO_PULLDOWN_DISABLE};
   gpio_config(&io_conf);
 
+  gpio_config_t led_conf = {.intr_type = GPIO_INTR_DISABLE,
+                            .mode = GPIO_MODE_OUTPUT,
+                            .pin_bit_mask = GPIO_OUTPUT_PIN_SEL,
+                            .pull_up_en = GPIO_PULLUP_DISABLE,
+                            .pull_down_en = GPIO_PULLDOWN_DISABLE};
+  gpio_config(&led_conf);
+
   while (1) {
     if (gpio_get_level(GPIO_INPUT_IO_0) == 0) { // LOW = pressed
       printf("Button pressed!\n");
+      for (int i = 0; i < 3; ++i) {
+        gpio_set_level(GPIO_LED_IO, 1);
+        vTaskDelay(100 / portTICK_PERIOD_MS);
+        gpio_set_level(GPIO_LED_IO, 0);
+        vTaskDelay(100 / portTICK_PERIOD_MS);
+      }
       vTaskDelay(200 / portTICK_PERIOD_MS); // debounce
       while (gpio_get_level(GPIO_INPUT_IO_0) == 0) {
         vTaskDelay(10 / portTICK_PERIOD_MS);
