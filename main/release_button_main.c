@@ -1,19 +1,21 @@
 #include "driver/gpio.h"
-#include "freertos/FreeRTOS.h"
+#include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
+#include "wifi.c"
 #include <inttypes.h>
 #include <stdio.h>
 
 #define GPIO_INPUT_IO_0 4
 #define GPIO_INPUT_IO_1 5
-#define GPIO_INPUT_PIN_SEL                                                     \
-  ((1ULL << GPIO_INPUT_IO_0) | (1ULL << GPIO_INPUT_IO_1))
+#define GPIO_INPUT_PIN_SEL ((1ULL << GPIO_INPUT_IO_0) | (1ULL << GPIO_INPUT_IO_1))
 
 #define GPIO_LED_IO 2
 #define GPIO_OUTPUT_PIN_SEL (1ULL << GPIO_LED_IO)
 
 void app_main(void) {
   printf("Hello world!\n");
+
+  connect_wifi();
 
   gpio_config_t io_conf = {.intr_type = GPIO_INTR_DISABLE,
                            .mode = GPIO_MODE_INPUT,
