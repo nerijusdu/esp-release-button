@@ -15,10 +15,9 @@
 void app_main(void) {
   printf("Hello world!\n");
 
-  init_config();
-
   struct Config *config = malloc(sizeof(struct Config));
-  read_config_from_memory(config);
+
+  init_config();
 
   connect_wifi();
 
@@ -34,6 +33,8 @@ void app_main(void) {
   while (1) {
     if (gpio_get_level(GPIO_INPUT_IO_0) == 0) { // LOW = pressed
       printf("Button pressed!\n");
+
+      read_config_from_memory(config);
 
       if (config->username[0] == '\0') {
         printf("Config not set. Please set config via the web interface.\n");
