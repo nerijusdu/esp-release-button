@@ -2,6 +2,7 @@
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
+#include "server.c"
 #include "wifi.c"
 #include <inttypes.h>
 #include <stdio.h>
@@ -18,6 +19,8 @@ void app_main(void) {
   char *ghWorkflow = "release-prod.yml";
 
   connect_wifi();
+
+  server_start();
 
   gpio_config_t io_conf = {.intr_type = GPIO_INTR_DISABLE,
                            .mode = GPIO_MODE_INPUT,
