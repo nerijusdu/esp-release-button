@@ -1,6 +1,7 @@
 
 #include "esp_http_client.h"
 #include "esp_log.h"
+#include "secrets.h"
 #include <string.h>
 
 #define MAX_HEADERS 10
@@ -22,12 +23,10 @@ esp_err_t http_post(const char *url, const char *body, http_header_t *headers, s
 
   esp_http_client_handle_t client = esp_http_client_init(&config);
 
-  // Set headers
   for (size_t i = 0; i < num_headers && i < MAX_HEADERS; ++i) {
     esp_http_client_set_header(client, headers[i].key, headers[i].value);
   }
 
-  // Set POST body
   esp_http_client_set_post_field(client, body, strlen(body));
 
   esp_err_t err = esp_http_client_perform(client);
@@ -43,5 +42,20 @@ esp_err_t http_post(const char *url, const char *body, http_header_t *headers, s
   return err;
 }
 
-// http_header_t headers[] = {{"Content-Type", "application/json"}, {"Authorization", "Bearer token"}};
-// http_post("http://example.com/api", "{\"key\":\"value\"}", headers, 2);
+esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *workflow) {
+  int token_length = strlen("Bearer ") + strlen(GH_TOKEN) + 1;
+  char auth_token[token_length];
+  snprintf(auth_token, sizeof(auth_token), "Bearer %s", GH_TOKEN);
+  http_header_t headers[] = {{"Content-Type", "application/json"},
+                             {"Authorization", auth_token},
+                             {"Accept", "application/vnd.github+json"},
+                             {"X-GitHub-Api-Version", "2022-11-28"}};
+
+  int url_length = 60 + strlen(user) + strlen(repo) + strlen(workflow) + 1;
+  char url[url_length];
+  snprintf(url, sizeof(url), "https://api.github.com/repos/%s/%s/actions/workflows/%s/dispatches", user, repo,
+           workflow);
+
+  return http_post("https://api.github.com/repos/nerijusdu/dont-call-me/actions/workflows/release-prod.yml/dispatches",
+                   "{\"ref\":\"main\",\"inputs\":{}}", headers, 3);
+}
