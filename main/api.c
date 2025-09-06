@@ -1,7 +1,6 @@
 
 #include "esp_http_client.h"
 #include "esp_log.h"
-#include "secrets.h"
 #include <string.h>
 
 #define MAX_HEADERS 10
@@ -42,10 +41,10 @@ esp_err_t http_post(const char *url, const char *body, http_header_t *headers, s
   return err;
 }
 
-esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *workflow) {
-  int token_length = strlen("Bearer ") + strlen(GH_TOKEN) + 1;
+esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *workflow, const char *token) {
+  int token_length = strlen("Bearer ") + strlen(token) + 1;
   char auth_token[token_length];
-  snprintf(auth_token, sizeof(auth_token), "Bearer %s", GH_TOKEN);
+  snprintf(auth_token, sizeof(auth_token), "Bearer %s", token);
   http_header_t headers[] = {{"Content-Type", "application/json"},
                              {"Authorization", auth_token},
                              {"Accept", "application/vnd.github+json"},

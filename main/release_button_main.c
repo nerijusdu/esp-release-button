@@ -1,4 +1,5 @@
 #include "api.c"
+#include "config.c"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
@@ -14,9 +15,10 @@
 void app_main(void) {
   printf("Hello world!\n");
 
-  char *ghUser = "nerijusdu";
-  char *ghRepo = "dont-call-me";
-  char *ghWorkflow = "release-prod.yml";
+  init_config();
+
+  struct Config *config = malloc(sizeof(struct Config));
+  read_config_from_memory(config);
 
   connect_wifi();
 
@@ -33,7 +35,12 @@ void app_main(void) {
     if (gpio_get_level(GPIO_INPUT_IO_0) == 0) { // LOW = pressed
       printf("Button pressed!\n");
 
-      dispatch_gh_action(ghUser, ghRepo, ghWorkflow);
+      if (config->username[0] == '\0') {
+        printf("Config not set. Please set config via the web interface.\n");
+        vTaskDelay(2000 / portTICK_PERIOD_MS);
+        continue;
+      }
+      dispatch_gh_action(config->username, config->repo, config->workflow, config->token);
 
       vTaskDelay(200 / portTICK_PERIOD_MS); // debounce
       while (gpio_get_level(GPIO_INPUT_IO_0) == 0) {

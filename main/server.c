@@ -6,6 +6,13 @@
 
 static const char *SERVER_TAG = "HTTP_SERVER";
 
+esp_err_t hello_get_handler(httpd_req_t *req) {
+  const char *resp_str =
+      "POST to /config endpoint with this format: github_username,repo_name,workflow_id,github_access_token";
+  httpd_resp_send(req, resp_str, HTTPD_RESP_USE_STRLEN);
+  return ESP_OK;
+}
+
 esp_err_t echo_post_handler(httpd_req_t *req) {
   int total_len = req->content_len;
   char *buf = malloc(total_len + 1);
@@ -26,16 +33,9 @@ esp_err_t echo_post_handler(httpd_req_t *req) {
     received += ret;
   }
   buf[total_len] = 0;
-  ESP_LOGI(SERVER_TAG, "Received body: %s", buf);
   parse_and_save_config(buf);
   free(buf);
   httpd_resp_send(req, "OK", HTTPD_RESP_USE_STRLEN);
-  return ESP_OK;
-}
-
-esp_err_t hello_get_handler(httpd_req_t *req) {
-  const char *resp_str = "POST to /config endpoint with this format: github_username,repo_name,workflow_id";
-  httpd_resp_send(req, resp_str, HTTPD_RESP_USE_STRLEN);
   return ESP_OK;
 }
 
