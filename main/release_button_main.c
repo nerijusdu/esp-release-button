@@ -1,3 +1,4 @@
+#include "api.c"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
@@ -39,6 +40,9 @@ void app_main(void) {
         vTaskDelay(100 / portTICK_PERIOD_MS);
         gpio_set_level(GPIO_LED_IO, 0);
         vTaskDelay(100 / portTICK_PERIOD_MS);
+
+        http_header_t headers[] = {{"Content-Type", "application/json"}, {"Authorization", "Bearer token"}};
+        http_post("https://github.com", "{}", headers, 2);
       }
       vTaskDelay(200 / portTICK_PERIOD_MS); // debounce
       while (gpio_get_level(GPIO_INPUT_IO_0) == 0) {
