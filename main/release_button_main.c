@@ -1,5 +1,6 @@
 #include "api.c"
 #include "config.c"
+#include "display.c"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
@@ -18,6 +19,9 @@ void app_main(void) {
   struct Config *config = malloc(sizeof(struct Config));
 
   init_config();
+
+  init_display();
+  write_message_to_display("Starting...");
 
   connect_wifi();
 

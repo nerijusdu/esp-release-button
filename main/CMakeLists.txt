@@ -1,5 +1,5 @@
 
-set(requires spi_flash esp_wifi nvs_flash esp_driver_gpio esp_event esp_http_client esp_netif esp-tls esp_http_server)
+set(requires spi_flash esp_wifi nvs_flash esp_driver_gpio esp_event esp_http_client esp_netif esp-tls esp_http_server esp_lcd esp_timer)
 idf_build_get_property(target IDF_TARGET)
 
 if(${target} STREQUAL "linux")

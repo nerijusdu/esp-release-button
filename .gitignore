@@ -1,3 +1,4 @@
 build/
 build.clang/
 main/secrets.h
+managed_components/
