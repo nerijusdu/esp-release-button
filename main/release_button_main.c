@@ -17,15 +17,29 @@ void app_main(void) {
   printf("Hello world!\n");
 
   struct Config *config = malloc(sizeof(struct Config));
+  struct WifiConResponse *wifi_config = malloc(sizeof(struct WifiConResponse));
 
   init_config();
 
   init_display();
   write_message_to_display("Starting...");
 
-  connect_wifi();
+  connect_wifi(wifi_config);
+
+  if (!wifi_config->success) {
+    char msg[30 + strlen(wifi_config->ssid)];
+    sprintf(msg, "WiFi Connection Failed for %s", wifi_config->ssid);
+    write_message_to_display(msg);
+    return;
+  }
+
+  char ip_str[20];
+  sprintf(ip_str, "IP: %d.%d.%d.%d", wifi_config->ip & 0xFF, (wifi_config->ip >> 8) & 0xFF,
+          (wifi_config->ip >> 16) & 0xFF, (wifi_config->ip >> 24) & 0xFF);
 
   server_start();
+
+  write_message_to_display(ip_str);
 
   gpio_config_t io_conf = {.intr_type = GPIO_INTR_DISABLE,
                            .mode = GPIO_MODE_INPUT,
