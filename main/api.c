@@ -41,7 +41,9 @@ esp_err_t http_post(const char *url, const char *body, http_header_t *headers, s
   return err;
 }
 
-esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *workflow, const char *token) {
+esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *workflow, const char *body,
+                             const char *token) {
+
   int token_length = strlen("Bearer ") + strlen(token) + 1;
   char auth_token[token_length];
   snprintf(auth_token, sizeof(auth_token), "Bearer %s", token);
@@ -55,6 +57,8 @@ esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *wor
   snprintf(url, sizeof(url), "https://api.github.com/repos/%s/%s/actions/workflows/%s/dispatches", user, repo,
            workflow);
 
+  printf("Using body: %s %s %s %s\n", user, repo, workflow, body);
+
   return http_post("https://api.github.com/repos/nerijusdu/dont-call-me/actions/workflows/release-prod.yml/dispatches",
-                   "{\"ref\":\"main\",\"inputs\":{}}", headers, 3);
+                   body, headers, 3);
 }

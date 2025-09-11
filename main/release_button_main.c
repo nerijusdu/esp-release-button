@@ -52,14 +52,21 @@ void app_main(void) {
     if (gpio_get_level(GPIO_INPUT_IO_0) == 0) { // LOW = pressed
       printf("Button pressed!\n");
 
-      read_config_from_memory(config);
+      read_config_from_memory(config, 0);
 
       if (config->username[0] == '\0') {
         printf("Config not set. Please set config via the web interface.\n");
+        char msg[60 + strlen(ip_str)];
+        sprintf(msg, "Config not set. Set config via web interface at %s", ip_str);
+        write_message_to_display(msg);
         vTaskDelay(2000 / portTICK_PERIOD_MS);
         continue;
       }
-      dispatch_gh_action(config->username, config->repo, config->workflow, config->token);
+
+      for (int i = 0; i < config->count; i++) {
+        read_config_from_memory(config, 0);
+        dispatch_gh_action(config->username, config->repo, config->workflow, config->body, config->token);
+      }
 
       vTaskDelay(200 / portTICK_PERIOD_MS); // debounce
       while (gpio_get_level(GPIO_INPUT_IO_0) == 0) {

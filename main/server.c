@@ -7,8 +7,12 @@
 static const char *SERVER_TAG = "HTTP_SERVER";
 
 esp_err_t hello_get_handler(httpd_req_t *req) {
-  const char *resp_str =
-      "POST to /config endpoint with this format: github_username,repo_name,workflow_id,github_access_token";
+  const char *resp_str = "POST to /config endpoint with this format (up to 10 repos):"
+                         "<br />github_username;github_access_token;"
+                         "repo1;workflow1;request_body1;"
+                         "repo2;workflow2;request_body2<br /></br>"
+                         "(use {\"ref\":\"main\",\"inputs\":{}} for body if not sure)";
+
   httpd_resp_send(req, resp_str, HTTPD_RESP_USE_STRLEN);
   return ESP_OK;
 }
