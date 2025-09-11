@@ -26,13 +26,19 @@ esp_err_t http_post(const char *url, const char *body, http_header_t *headers, s
     esp_http_client_set_header(client, headers[i].key, headers[i].value);
   }
 
+  printf("Setting body\n");
   esp_http_client_set_post_field(client, body, strlen(body));
 
+  printf("Performing request...\n");
   esp_err_t err = esp_http_client_perform(client);
+  printf("Request performed.\n");
 
   if (err == ESP_OK) {
-    ESP_LOGI("HTTP_WRAPPER", "Status = %d, content_length = %d", esp_http_client_get_status_code(client),
-             esp_http_client_get_content_length(client));
+    int status = esp_http_client_get_status_code(client);
+    ESP_LOGI("HTTP_WRAPPER", "Status = %d, content_length = %d", status, esp_http_client_get_content_length(client));
+    if (status >= 400) {
+      err = status;
+    }
   } else {
     ESP_LOGE("HTTP_WRAPPER", "HTTP POST request failed: %s", esp_err_to_name(err));
   }
@@ -60,5 +66,5 @@ esp_err_t dispatch_gh_action(const char *user, const char *repo, const char *wor
   printf("Using body: %s %s %s %s\n", user, repo, workflow, body);
 
   return http_post("https://api.github.com/repos/nerijusdu/dont-call-me/actions/workflows/release-prod.yml/dispatches",
-                   body, headers, 3);
+                   body, headers, 4);
 }

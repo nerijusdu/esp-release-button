@@ -2,6 +2,7 @@
 #include "config.c"
 #include "display.c"
 #include "driver/gpio.h"
+#include "esp_err.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
 #include "server.c"
@@ -63,9 +64,26 @@ void app_main(void) {
         continue;
       }
 
-      for (int i = 0; i < config->count; i++) {
-        read_config_from_memory(config, 0);
-        dispatch_gh_action(config->username, config->repo, config->workflow, config->body, config->token);
+      esp_err_t err;
+      bool all_success = true;
+      int count = config->count;
+      for (int i = 0; i < count; i++) {
+        read_config_from_memory(config, i);
+        err = dispatch_gh_action(config->username, config->repo, config->workflow, config->body, config->token);
+        if (err != ESP_OK) {
+          all_success = false;
+          printf("Failed to dispatch for repo %s: %s (%d)\n", config->repo, esp_err_to_name(err), err);
+          char msg[70 + strlen(config->workflow) + strlen(config->repo) + strlen(esp_err_to_name(err))];
+          sprintf(msg, "Failed to dispatch for repo %s: %s (%d)", config->repo, esp_err_to_name(err), err);
+          write_message_to_display(msg);
+          break;
+        }
+
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+      }
+
+      if (all_success) {
+        write_message_to_display("Released!");
       }
 
       vTaskDelay(200 / portTICK_PERIOD_MS); // debounce
