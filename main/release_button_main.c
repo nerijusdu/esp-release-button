@@ -12,7 +12,24 @@
 
 #define GPIO_INPUT_IO_0 4
 #define GPIO_INPUT_IO_1 5
+#define GPIO_LED_IO 2
 #define GPIO_INPUT_PIN_SEL ((1ULL << GPIO_INPUT_IO_0) | (1ULL << GPIO_INPUT_IO_1))
+#define GPIO_OUTPUT_PIN_SEL (1ULL << GPIO_LED_IO)
+
+volatile bool led_blinking = false;
+void led_task(void *pvParameter) {
+  while (1) {
+    if (led_blinking) {
+      gpio_set_level(GPIO_LED_IO, 1);
+      vTaskDelay(300 / portTICK_PERIOD_MS);
+      gpio_set_level(GPIO_LED_IO, 0);
+      vTaskDelay(300 / portTICK_PERIOD_MS);
+    } else {
+      gpio_set_level(GPIO_LED_IO, 1);
+      vTaskDelay(300 / portTICK_PERIOD_MS);
+    }
+  }
+}
 
 void app_main(void) {
   printf("Hello world!\n");
@@ -49,10 +66,21 @@ void app_main(void) {
                            .pull_down_en = GPIO_PULLDOWN_DISABLE};
   gpio_config(&io_conf);
 
+  gpio_config_t led_conf = {.intr_type = GPIO_INTR_DISABLE,
+                            .mode = GPIO_MODE_OUTPUT,
+                            .pin_bit_mask = GPIO_OUTPUT_PIN_SEL,
+                            .pull_up_en = GPIO_PULLUP_DISABLE,
+                            .pull_down_en = GPIO_PULLDOWN_DISABLE};
+  gpio_config(&led_conf);
+
+  xTaskCreate(&led_task, "led_task", 2048, NULL, 5, NULL);
+
   while (1) {
     if (gpio_get_level(GPIO_INPUT_IO_0) == 0) { // LOW = pressed
       printf("Button pressed!\n");
+      write_message_to_display("Releasing...");
 
+      led_blinking = true;
       read_config_from_memory(config, 0);
 
       if (config->username[0] == '\0') {
@@ -82,6 +110,7 @@ void app_main(void) {
         vTaskDelay(1000 / portTICK_PERIOD_MS);
       }
 
+      led_blinking = false;
       if (all_success) {
         write_message_to_display("Released!");
       }
